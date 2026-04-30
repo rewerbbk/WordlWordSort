@@ -83,6 +83,16 @@ internal class FirstSolve
                         }
                     }
                 }
+                else
+                {
+                    foreach (var word in wordScores.Keys.ToList())
+                    {
+                        if (word[i] == letterInputStates[i].Letter)
+                        {
+                            wordScores.Remove(word);
+                        }
+                    }
+                }
             }
         }
 
@@ -232,7 +242,7 @@ internal class FirstSolve
                     }
                 }
             }
-            else if (targetWord.Count(c => c == testWord[i]) < testWord.Count(c => c == testWord[i])) //Yellow this is where we need to be tracking greens
+            else if (targetWord.Contains(testChar) && targetWord.Count(c => c == testWord[i]) < testWord.Count(c => c == testWord[i])) //Yellow this is where we need to be tracking greens
             {
                 foreach (var word in wordList)
                 {
