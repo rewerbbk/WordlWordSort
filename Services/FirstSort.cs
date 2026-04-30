@@ -32,7 +32,7 @@ internal class FirstSort
                 wordsTried.Add("No more words to try.", 0);
                 return wordsTried;
             }
-            else if ( wordsTried.Count > 0)
+            else if (wordsTried.Count > 0)
             {
                 wordsTried[bestWord] = wordScores.Count;
             }
