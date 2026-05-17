@@ -41,9 +41,19 @@ internal class SecondSort
             SetLetterValues();
             SetWordScores();
 
-            if (wordsTried.Count == 1)
+            if (wordsTried.Count == 0)
             {
-                bestWord = "UNITY";
+                bestWord = "RADIO";
+            }
+            else if (wordsTried.Count == 1)
+            {
+                bestWord = "NORIA";
+
+                //foreach (var goodWord in wordScores.OrderByDescending(x => x.Value).Take(100))
+                //{
+                //    wordsTried.Add(goodWord.Key, 0);
+                //}
+                //return wordsTried;
             }
             else
             {
@@ -108,7 +118,7 @@ internal class SecondSort
         var sortedLetters = letterValues.OrderByDescending(x => x.Value).Select(x => x.Key).ToList();
         for (int i = 0; i < sortedLetters.Count; i++)
         {
-            letterValues[sortedLetters[i]] = (maxValue - i) * 5;
+            letterValues[sortedLetters[i]] = (maxValue - i);
         }
     }
 
@@ -119,49 +129,39 @@ internal class SecondSort
             return true;
         }
 
-        //foreach (char letter in testWord.Distinct())
-        //{
-        //    if (!targetWord.Contains(letter))  //Black
-        //    {
-        //        letterValues.Remove(letter);
-                
-        //        foreach(var word in wordScores.Keys.ToList())
-        //        {
-        //            if (word.Contains(letter))
-        //            {
-        //                wordScores.Remove(word);
-        //            }
-        //        }
-        //    }
-        //}
+        List<(int Position, char Letter, char State)> letterStates =
+        [
+            (0, '\0', 'B'),
+            (1, '\0', 'B'),
+            (2, '\0', 'B'),
+            (3, '\0', 'B'),
+            (4, '\0', 'B')
+        ];
 
         for (int i = 0; i < testWord.Length; i++)
         {
-            char testChar = testWord[i];
-            List<string> wordList = wordScores.Keys.ToList();
-
             if (targetWord[i] == testWord[i])  //Green
             {
                 // remove words without this letter in this position
-                foreach (var word in wordList)
+                foreach (var word in wordScores.Keys.ToList())
                 {
                     if (word[i] != testWord[i])
                     {
                         wordScores.Remove(word);
                     }
                 }
+                letterStates[i] = (i, testWord[i], 'G');
             }
-            else if (targetWord.Contains(testChar))  //Yellow
+        }
+
+        for (int i = 0; i < testWord.Length; i++)
+        {
+            if (targetWord[i] != testWord[i] && targetWord.Contains(testWord[i]))  //Yellow
             {
-                foreach (var word in wordList)
+                foreach (var word in wordScores.Keys.ToList())
                 {
                     // remove words with this letter in this position
-                    if (word[i] == testChar)
-                    {
-                        wordScores.Remove(word);
-                    }
-                    // remove words without this letter
-                    else if (!word.Contains(testChar))
+                    if (word[i] == testWord[i] || !word.Contains(testWord[i]))
                     {
                         wordScores.Remove(word);
                     }
@@ -199,7 +199,7 @@ internal class SecondSort
             //        }
             //    }
             //}
-            else  //Black
+            else if (!targetWord.Contains(testWord[i]))  //Black
             {
                 letterValues.Remove(testWord[i]);
 

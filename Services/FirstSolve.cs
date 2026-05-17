@@ -20,15 +20,6 @@ internal class FirstSolve
 
     private Dictionary<string, int> wordScores = new();
 
-    private List<(int Position, char Letter, char State)> letterStates =
-    [
-        (0, '\0', 'B'),
-        (1, '\0', 'B'),
-        (2, '\0', 'B'),
-        (3, '\0', 'B'),
-        (4, '\0', 'B')
-    ];
-
     public FirstSolve(List<string> wordList)
     {
         fullWordList = wordList;
@@ -102,52 +93,6 @@ internal class FirstSolve
         return wordScores.OrderByDescending(x => x.Value).First().Key;
     }
 
-    public Dictionary<string, int> FindWord(string word)
-    {
-        word = word.ToUpper();
-        Dictionary<string, int> wordsTried = [];
-        string bestWord = string.Empty;
-
-        do
-        {
-            if (wordScores.Count == 0)
-            {
-                wordsTried.Add("No more words to try.", 0);
-                return wordsTried;
-            }
-            else if ( wordsTried.Count > 0)
-            {
-                wordsTried[bestWord] = wordScores.Count;
-            }
-
-            SetLetterValues();
-            SetWordScores();
-
-            if (wordsTried.Count == 1)
-            {
-                bestWord = GetWordWithNewLetters(wordsTried.Last().Key) ?? wordScores.OrderByDescending(x => x.Value).First().Key;
-            }
-            else
-            {
-                bestWord = wordScores.OrderByDescending(x => x.Value).First().Key;
-            }
-            bestWord = wordScores.OrderByDescending(x => x.Value).First().Key;
-
-            wordsTried.Add(bestWord, 0);
-
-        } while (!CheckWord(word, bestWord));
-
-        return wordsTried;
-    }
-
-    private string? GetWordWithNewLetters(string priorWord)
-    {
-        //var bestWord = wordScores.OrderByDescending(x => x.Value).First().Key;
-
-        var excluded = wordScores.OrderByDescending(x => x.Value).Where(word => !word.Key.Any(c => priorWord.Contains(c)))?.First().Key;
-
-        return excluded;
-    }
 
     private void SetWordScores()
     {
@@ -187,98 +132,9 @@ internal class FirstSolve
         }
     }
 
-    private bool CheckWord(string targetWord, string testWord)
-    {
-        if (targetWord == testWord)
-        {
-            return true;
-        }
-
-        //foreach (char letter in testWord.Distinct())
-        //{
-        //    if (!targetWord.Contains(letter))  //Black
-        //    {
-        //        letterValues.Remove(letter);
-                
-        //        foreach(var word in wordScores.Keys.ToList())
-        //        {
-        //            if (word.Contains(letter))
-        //            {
-        //                wordScores.Remove(word);
-        //            }
-        //        }
-        //    }
-        //}
-
-        for (int i = 0; i < testWord.Length; i++)
-        {
-            char testChar = testWord[i];
-            List<string> wordList = wordScores.Keys.ToList();
-
-            if (targetWord[i] == testWord[i])  //Green
-            {
-                // remove words without this letter in this position
-                foreach (var word in wordList)
-                {
-                    if (word[i] != testWord[i])
-                    {
-                        wordScores.Remove(word);
-                    }
-                }
-            }
-            else if (targetWord.Count(c => c == testWord[i]) >= 1) // (targetWord.Contains(testWord[i]))  //Yellow  (targetWord.Count(c => c == testWord[i]) == 1)
-            {
-                foreach (var word in wordList)
-                {
-                    // remove words with this letter in this position
-                    if (word[i] == testWord[i])
-                    {
-                        wordScores.Remove(word);
-                    }
-                    // remove words without this letter
-                    else if (!word.Contains(testWord[i]))
-                    {
-                        wordScores.Remove(word);
-                    }
-                }
-            }
-            else if (targetWord.Contains(testChar) && targetWord.Count(c => c == testWord[i]) < testWord.Count(c => c == testWord[i])) //Yellow this is where we need to be tracking greens
-            {
-                foreach (var word in wordList)
-                {
-                    // remove words with this letter in this position
-                    if (word[i] == testWord[i])
-                    {
-                        wordScores.Remove(word);
-                    }
-                    // remove words without this letter
-                    else if (!word.Contains(testWord[i]))
-                    {
-                        wordScores.Remove(word);
-                    }
-                }
-            }
-            else  //Black
-            {
-                letterValues.Remove(testWord[i]);
-
-                foreach (var word in wordScores.Keys.ToList())
-                {
-                    if (word.Contains(testWord[i]))
-                    {
-                        wordScores.Remove(word);
-                    }
-                }
-            }
-        }
-
-        return false;
-    }
-
     public void Reset()
     {
         letterValues = letterValues.ToDictionary(x => x.Key, x => 0);
         wordScores = fullWordList.ToDictionary(x => x, x => 0);
-        letterStates = letterStates.Select(ls => (ls.Position, '\0', 'B')).ToList();
     }
 }
