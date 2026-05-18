@@ -10,10 +10,7 @@ namespace WordlWordSort.Services;
 internal static class SortMethods
 {
 
-
-
-
-    public static Dictionary<string, int> SetWordScores(Dictionary<string, int> wordScores, LetterValues letterValues)
+    public static Dictionary<string, int> GetWordScores(Dictionary<string, int> wordScores, LetterValues letterValues)
     {
         foreach (var word in wordScores.Keys)
         {
@@ -24,8 +21,8 @@ internal static class SortMethods
             {
                 if (letterValues.letterValues.ContainsKey(letter))
                 {
-                    score += !seenLetters.Contains(letter) ? letterValues.letterValues[letter] : 0;
-                    //score += !seenLetters.Contains(letter) ? letterValues[letter] : letterValues[letter] / 2;
+                    //score += !seenLetters.Contains(letter) ? letterValues.letterValues[letter] : 0;
+                    score += !seenLetters.Contains(letter) ? letterValues.letterValues[letter] : letterValues.letterValues[letter] / 2;
                     //score += letterValues[letter];
                     //score += !seenLetters.Contains(letter) ? letterValues[letter] : letterValues[letter] + 10;
                 }
@@ -37,4 +34,58 @@ internal static class SortMethods
 
         return wordScores;
     }
+
+    public static List<(int Position, LetterState)> ParseLetterStates(string input)
+    {
+        string[] letterInputs = input.ToUpper().Split(',').Select(s => s.Trim()).ToArray();
+
+        List<(int Position, LetterState)> letterInputStates = letterInputs.Select((s, i) =>
+        {
+            char letter = s.Split(':')[0][0];
+            char state = s.Split(':')[1][0];
+            return (Position: i, new LetterState(i, letter, state));
+        }).ToList();
+
+        return letterInputStates;
+    }
+
+    /// <summary>
+    /// Don't use yet.
+    /// </summary>
+    /// <param name="targetWord"></param>
+    /// <param name="testWord"></param>
+    /// <returns></returns>
+    public static List<(int Position, LetterState)> CheckWord(string targetWord, string testWord)
+    {
+
+        List<(int Position, LetterState)> letterStates = new List<(int Position, LetterState)>();
+
+
+        for (int i = 0; i < testWord.Length; i++)
+        {
+            if (targetWord[i] == testWord[i])  //Green
+            {
+                letterStates.Add((i, new LetterState(i, testWord[i], 'G')));
+            }
+            else if (!targetWord.Contains(testWord[i]))  //Black
+            {
+                letterStates.Add((i, new LetterState(i, testWord[i], 'B')));
+            }
+        }
+
+        for (int i = 0; i < testWord.Length; i++)
+        {
+            if (targetWord[i] == testWord[i] || !targetWord.Contains(testWord[i]))  //Green & Black were already handled
+            {
+                continue;
+            }
+            else if (targetWord.Contains(testWord[i]))  //Yellow
+            {
+                letterStates.Add((i, new LetterState(i, testWord[i], 'Y')));
+            }
+        }
+
+        return letterStates;
+    }
+
 }

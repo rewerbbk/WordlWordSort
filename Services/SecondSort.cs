@@ -4,17 +4,13 @@ using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using WordlWordSort.Models;
 
 namespace WordlWordSort.Services;
 
 internal class SecondSort
 {
-    private Dictionary<char, int> letterValues = new Dictionary<char, int>
-    {
-        {'A', 0},{'B', 0},{'C', 0},{'D', 0},{'E', 0},{'F', 0},{'G', 0},{'H', 0},{'I', 0},{'J', 0},
-        {'K', 0},{'L', 0},{'M', 0},{'N', 0},{'O', 0},{'P', 0},{'Q', 0},{'R', 0},{'S', 0},{'T', 0},
-        {'U', 0},{'V', 0},{'W', 0},{'X', 0},{'Y', 0},{'Z', 0}
-    };
+    LetterValues letterValues = new LetterValues();
 
     private Dictionary<string, int> wordScores = new();
 
@@ -38,8 +34,8 @@ internal class SecondSort
                 wordsTried[bestWord] = wordScores.Count;
             }
 
-            SetLetterValues();
-            SetWordScores();
+            letterValues.SetLetterValues(wordScores);
+            wordScores = SortMethods.GetWordScores(wordScores, letterValues);
 
             if (wordsTried.Count == 0)
             {
@@ -77,51 +73,6 @@ internal class SecondSort
     //    return excluded;
     //}
 
-    private void SetWordScores()
-    {
-        foreach (var word in wordScores.Keys)
-        {
-            int score = 0;
-            HashSet<char> seenLetters = new HashSet<char>();
-
-            foreach (var letter in word)
-            {
-                if (letterValues.ContainsKey(letter))
-                {
-                    //score += !seenLetters.Contains(letter) ? letterValues[letter] : 0;
-                    score += !seenLetters.Contains(letter) ? letterValues[letter] : letterValues[letter]/2;
-                    //score += letterValues[letter];
-                    //score += !seenLetters.Contains(letter) ? letterValues[letter] : letterValues[letter] + 10;
-                }
-
-                seenLetters.Add(letter);
-            }
-            wordScores[word] = score;
-        }
-    }
-
-    private void SetLetterValues()
-    {
-        foreach (var word in wordScores.Keys)
-        {
-            foreach (var letter in word.Distinct())
-            {
-                if (letterValues.ContainsKey(letter))
-                {
-                    letterValues[letter]++;
-                }
-            }
-        }
-
-        int maxValue = letterValues.Count;
-
-        var sortedLetters = letterValues.OrderByDescending(x => x.Value).Select(x => x.Key).ToList();
-        for (int i = 0; i < sortedLetters.Count; i++)
-        {
-            letterValues[sortedLetters[i]] = (maxValue - i);
-        }
-    }
-
     private bool CheckWord(string targetWord, string testWord)
     {
         if (targetWord == testWord)
@@ -131,11 +82,11 @@ internal class SecondSort
 
         List<(int Position, char Letter, char State)> letterStates =
         [
-            (0, '\0', 'B'),
-            (1, '\0', 'B'),
-            (2, '\0', 'B'),
-            (3, '\0', 'B'),
-            (4, '\0', 'B')
+            (0, '\0', LetterState.Black),
+            (1, '\0', LetterState.Black),
+            (2, '\0', LetterState.Black),
+            (3, '\0', LetterState.Black),
+            (4, '\0', LetterState.Black)
         ];
 
         for (int i = 0; i < testWord.Length; i++)
@@ -150,7 +101,7 @@ internal class SecondSort
                         wordScores.Remove(word);
                     }
                 }
-                letterStates[i] = (i, testWord[i], 'G');
+                letterStates[i] = (i, testWord[i], LetterState.Green);
             }
         }
 
@@ -166,6 +117,7 @@ internal class SecondSort
                         wordScores.Remove(word);
                     }
                 }
+                letterStates[i] = (i, testWord[i], LetterState.Yellow);
             }
             //else if (targetWord.Count(c => c == testWord[i]) >= 1) // (targetWord.Contains(testWord[i]))  //Yellow
             //{
@@ -210,6 +162,7 @@ internal class SecondSort
                         wordScores.Remove(word);
                     }
                 }
+                letterStates[i] = (i, testWord[i], LetterState.Black);
             }
         }
 

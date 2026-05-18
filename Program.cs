@@ -9,9 +9,8 @@ var wordRepo = new WordRepo("Files\\WordList.txt");
 
 var firstSort = new FirstSort();
 var secondSort = new SecondSort();
-var secondSortOrig = new SecondSort_Org();
-var firstSolve = new FirstSolve(wordRepo.Words);
-var secondSolve = new SecondSolve(wordRepo.Words);
+var firstSolve = new FirstSolve(wordRepo.Words.ToList());
+var secondSolve = new SecondSolve(wordRepo.Words.ToList());
 
 //Console.WriteLine(secondSolve.GetBestWords("r:b, a:b, d:y, i:b, o:y"));    // then soare + unity, or radio + lutes
 //Console.WriteLine(firstSolve.GetBestWord("l:b, u:b, t:b, e:b, s:b"));
@@ -26,14 +25,8 @@ var secondSolve = new SecondSolve(wordRepo.Words);
 
 //Console.WriteLine(firstSort.FindWord("riser", wordRepo.Words));
 //Console.WriteLine(firstSortOrig.FindWord("riser", wordRepo.Words));
-Console.WriteLine("redo");
-foreach (var word in firstSort.FindWord("fluyt", wordRepo.Words.ToList()))
-{
-    Console.WriteLine(word);
-}
-Console.WriteLine("");
-Console.WriteLine("orig");
-foreach (var word in secondSortOrig.FindWord("fluyt", wordRepo.Words.ToList()))
+
+foreach (var word in secondSolve.GetBestWords("r:b, a:b, d:y, i:b, o:y"))
 {
     Console.WriteLine(word);
 }

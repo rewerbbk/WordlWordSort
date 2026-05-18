@@ -20,7 +20,6 @@ internal class FirstSort
         Dictionary<string, int> wordsTried = [];
         string bestWord = string.Empty;
 
-
         //SetLetterValues();
         //SetWordScores();
 
@@ -43,7 +42,7 @@ internal class FirstSort
             }
 
             letterValues.SetLetterValues(wordScores);
-            wordScores = SortMethods.SetWordScores(wordScores, letterValues);
+            wordScores = SortMethods.GetWordScores(wordScores, letterValues);
 
             bestWord = wordScores.OrderByDescending(x => x.Value).First().Key;
             wordsTried.Add(bestWord, 0);
