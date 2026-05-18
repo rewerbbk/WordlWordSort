@@ -19,7 +19,10 @@ var secondSolve = new SecondSolve(wordRepo.Words.ToList());
 //Console.WriteLine(firstSolve.GetBestWord("c:g, u:B, r:y, i:b, o:y"));
 
 //var wordsTried = secondSort.FindWord("three", wordRepo.Words);
-//var wordsTried = secondSolve.GetBestWords("p:b, a:g, v:g, e:g, r:g");    // then soare + unity, or radio + lutes
+var wordsTried = secondSolve.GetBestWords("r:y, a:b, d:b, i:b, o:y");    // then soare + unity, or radio + lutes
+//wordsTried = secondSolve.GetBestWords("t:b, u:b, l:b, e:g, s:b");    // then soare + unity, or radio + lutes
+//wordsTried = secondSolve.GetBestWords("o:y, c:b, k:b, e:g, r:g");    // then soare + unity, or radio + lutes
+//wordsTried = secondSolve.GetBestWords("m:g, o:g, w:b, e:g, r:g");    // then soare + unity, or radio + lutes
 
 
 //Console.WriteLine(firstSort.FindWord("riser", wordRepo.Words));
@@ -27,14 +30,14 @@ var secondSolve = new SecondSolve(wordRepo.Words.ToList());
 
 //List<(int Position, LetterState)> letterStates = SortMethods.GetWordLetterStates("staer", "three");
 
-//foreach (var word in wordsTried)
-//{
-//    //Console.WriteLine(word.Item2.Letter+":"+word.Item2.State);
-//    Console.WriteLine(word);
-//}
+foreach (var word in wordsTried)
+{
+    //Console.WriteLine(word.Item2.Letter+":"+word.Item2.State);
+    Console.WriteLine(word);
+}
 
 //RunAll();
-RunAllParallel();
+//RunAllParallel();
 
 void RunAll()
 {

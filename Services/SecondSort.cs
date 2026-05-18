@@ -13,6 +13,7 @@ internal class SecondSort
     LetterValues letterValues = new LetterValues();
     private Dictionary<string, int> fullWordList = new ();
     private Dictionary<string, int> wordScores = new();
+    private List<(int Position, LetterState)> lastLetterStates = [];
 
     public Dictionary<string, int> FindWord(string word, List<string> wordList)
     {
@@ -47,11 +48,11 @@ internal class SecondSort
             {
                 bestWord = wordScores.First().Key;
             }
-            else if (wordsTried.Count == 1)
+            else if (wordsTried.Count == 1)  // && lastLetterStates.Count(ls => ls.Item2.State == LetterState.Green) == 0)
             {
-                bestWord = "LUTES";
+                bestWord = "TULES";
             }
-            else if (wordsTried.Count < 4)
+            else if (wordsTried.Count < 20)
             {
                 bestWord = wordScores.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
             }
@@ -85,6 +86,7 @@ internal class SecondSort
         }
 
         List<(int Position, LetterState)> letterStates = SortMethods.GetWordLetterStates(targetWord, testWord);
+        lastLetterStates = letterStates;
 
         foreach (var lState in letterStates)
         {
