@@ -50,16 +50,15 @@ internal static class SortMethods
     }
 
     /// <summary>
-    /// Don't use yet.
+    /// 
     /// </summary>
     /// <param name="targetWord"></param>
     /// <param name="testWord"></param>
     /// <returns></returns>
-    public static List<(int Position, LetterState)> CheckWord(string targetWord, string testWord)
+    public static List<(int Position, LetterState)> GetWordLetterStates(string targetWord, string testWord)
     {
 
         List<(int Position, LetterState)> letterStates = new List<(int Position, LetterState)>();
-
 
         for (int i = 0; i < testWord.Length; i++)
         {
@@ -79,9 +78,13 @@ internal static class SortMethods
             {
                 continue;
             }
-            else if (targetWord.Contains(testWord[i]))  //Yellow
+            else if (targetWord.Count(c => c == testWord[i]) > letterStates.Count(ls => ls.Item2.Letter == testWord[i] && (ls.Item2.State == LetterState.Green || ls.Item2.State == LetterState.Yellow)))  //Yellow
             {
                 letterStates.Add((i, new LetterState(i, testWord[i], 'Y')));
+            }
+            else
+            {
+                letterStates.Add((i, new LetterState(i, testWord[i], 'B')));
             }
         }
 
