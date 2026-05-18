@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
+using WordlWordSort.Models;
 using WordlWordSort.Repositories;
 using WordlWordSort.Services;
 
@@ -16,36 +17,57 @@ var secondSolve = new SecondSolve(wordRepo.Words.ToList());
 //Console.WriteLine(firstSolve.GetBestWord("l:b, u:b, t:b, e:b, s:b"));
 //Console.WriteLine(firstSolve.GetBestWord("c:g, r:g, o:g, n:b, k:g"));  //nymph
 //Console.WriteLine(firstSolve.GetBestWord("c:g, u:B, r:y, i:b, o:y"));
-//Console.WriteLine(firstSolve.GetBestWord("c:g, r:g, o:g, n:b, k:g"));
-//Console.WriteLine(firstSolve.GetBestWord("c:g, u:B, r:y, i:b, o:y"));
 
-//var wordsTried = secondSort.FindWord("riser", wordRepo.Words);
+//var wordsTried = secondSort.FindWord("three", wordRepo.Words);
 //var wordsTried = secondSolve.GetBestWords("p:b, a:g, v:g, e:g, r:g");    // then soare + unity, or radio + lutes
 
 
 //Console.WriteLine(firstSort.FindWord("riser", wordRepo.Words));
 //Console.WriteLine(firstSortOrig.FindWord("riser", wordRepo.Words));
 
-foreach (var word in secondSolve.GetBestWords("r:b, a:b, d:y, i:b, o:y"))
-{
-    Console.WriteLine(word);
-}
+//List<(int Position, LetterState)> letterStates = SortMethods.GetWordLetterStates("staer", "three");
+
+//foreach (var word in wordsTried)
+//{
+//    //Console.WriteLine(word.Item2.Letter+":"+word.Item2.State);
+//    Console.WriteLine(word);
+//}
 
 //RunAll();
+RunAllParallel();
 
 void RunAll()
 {
-    var secondSort = new SecondSort();
     int count = 0;
     Dictionary<int, int> resultsTracking = new Dictionary<int, int>();
 
     foreach (var word in wordRepo.Words)
     {
-        var wordsTried = secondSort.FindWord(word, wordRepo.Words);
+        var secondSort = new SecondSort();
+        var wordsTried = secondSort.FindWord(word, wordRepo.Words.ToList());
 
         resultsTracking[wordsTried.Count] = resultsTracking.ContainsKey(wordsTried.Count) ? resultsTracking[wordsTried.Count] + 1 : 1;
         count++;
     }
+
+    foreach (var result in resultsTracking.OrderBy(x => x.Key))
+    {
+        Console.WriteLine(result);
+    }
+
+}
+
+void RunAllParallel()
+{
+    Dictionary<int, int> resultsTracking = new Dictionary<int, int>();
+    
+    Parallel.ForEach(wordRepo.Words, word =>
+    {
+        var secondSort = new SecondSort();
+        var wordsTried = secondSort.FindWord(word, wordRepo.Words.ToList());
+
+        resultsTracking[wordsTried.Count] = resultsTracking.ContainsKey(wordsTried.Count) ? resultsTracking[wordsTried.Count] + 1 : 1;
+    });
 
     foreach (var result in resultsTracking.OrderBy(x => x.Key))
     {

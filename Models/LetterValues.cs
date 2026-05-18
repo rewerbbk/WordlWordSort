@@ -35,7 +35,15 @@ internal class LetterValues
             }
         }
 
-        int maxValue = letterValues.Count;
+        foreach (var letter in letterValues.Keys.ToList())
+        {
+            if (letterValues[letter] == 0)
+            {
+                letterValues.Remove(letter);
+            }
+        }
+
+        int maxValue = letterValues.Count + 5;
 
         var sortedLetters = letterValues.OrderByDescending(x => x.Value).Select(x => x.Key).ToList();
         for (int i = 0; i < sortedLetters.Count; i++)
