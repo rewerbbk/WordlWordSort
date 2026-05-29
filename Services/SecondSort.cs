@@ -11,15 +11,18 @@ namespace WordlWordSort.Services;
 internal class SecondSort
 {
     LetterValues letterValues = new LetterValues();
+    LetterValues lettersToCheck = new LetterValues();
     private Dictionary<string, int> fullWordList = new ();
     private Dictionary<string, int> wordScores = new();
+    private Dictionary<string, int> answerScores = new();
     private List<(int Position, LetterState)> lastLetterStates = [];
 
-    public Dictionary<string, int> FindWord(string word, List<string> wordList)
+    public Dictionary<string, int> FindWord(string word, List<string> wordList, List<string> answerList)
     {
         word = word.ToUpper();
         fullWordList = wordList.ToDictionary(x => x, x => 0);
-        wordScores = wordList.ToDictionary(x => x, x => 0);
+        wordScores = answerList.ToDictionary(x => x, x => 0);
+        answerScores = answerList.ToDictionary(x => x, x => 0);
         Dictionary<string, int> wordsTried = [];
         string bestWord = string.Empty;
 
@@ -28,7 +31,7 @@ internal class SecondSort
             if (wordScores.Count == 0)
             {
                 wordsTried[bestWord] = wordScores.Count;
-                wordsTried.Add("No more words to try.", 0);
+                wordsTried.Add("EndOfList", 0);
                 return wordsTried;
             }
             else if ( wordsTried.Count > 0)
@@ -37,6 +40,7 @@ internal class SecondSort
             }
 
             letterValues.SetLetterValues(wordScores);
+            lettersToCheck.SetLetterValues(wordScores);
             fullWordList = SortMethods.GetWordScores(fullWordList, letterValues);
             wordScores = SortMethods.GetWordScores(wordScores, letterValues);
 
@@ -50,7 +54,23 @@ internal class SecondSort
             }
             else if (wordsTried.Count == 1)  // && lastLetterStates.Count(ls => ls.Item2.State == LetterState.Green) == 0)
             {
-                bestWord = "TULES";
+                //bestWord = "TULES";
+                fullWordList = SortMethods.GetWordScores(fullWordList, lettersToCheck);
+                bestWord = fullWordList.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
+                //bestWord = wordScores.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
+            }
+            else if (wordsTried.Count == 2)  // && lastLetterStates.Count(ls => ls.Item2.State == LetterState.Green) == 0)
+            {
+                //bestWord = "TULES";
+                //fullWordList = SortMethods.GetWordScores(fullWordList, letterValues);
+                //bestWord = fullWordList.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
+
+                //if (bestWord == null)
+                //{
+                //    wordScores = SortMethods.GetWordScores(wordScores, letterValues);
+                //    bestWord = wordScores.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
+                //}
+                bestWord = wordScores.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
             }
             else if (wordsTried.Count < 20)
             {
@@ -60,7 +80,6 @@ internal class SecondSort
             {
                 bestWord = fullWordList.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
             }
-            //bestWord = wordScores.OrderByDescending(x => x.Value).First().Key;
 
             wordsTried.Add(bestWord, 0);
 
@@ -92,6 +111,7 @@ internal class SecondSort
         {
             if (lState.Item2.State == LetterState.Green)  //Green
             {
+                lettersToCheck.Remove(lState.Item2.Letter);
                 // remove words without this letter in this position
                 foreach (var word in wordScores.Keys.ToList())
                 {
@@ -117,6 +137,7 @@ internal class SecondSort
                 if (letterStates.Count(ls => ls.Item2.Letter == lState.Item2.Letter && (ls.Item2.State == LetterState.Green || ls.Item2.State == LetterState.Yellow)) == 0)
                 {
                     letterValues.Remove(lState.Item2.Letter);
+                    lettersToCheck.Remove(lState.Item2.Letter);
                     foreach (var word in wordScores.Keys.ToList())
                     {
                         if (word.Contains(lState.Item2.Letter))

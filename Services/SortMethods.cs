@@ -49,6 +49,8 @@ internal static class SortMethods
         return letterInputStates;
     }
 
+
+
     /// <summary>
     /// 
     /// </summary>

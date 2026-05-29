@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
 using WordlWordSort.Models;
 using WordlWordSort.Repositories;
@@ -7,6 +8,7 @@ using WordlWordSort.Services;
 Console.WriteLine("Hello, World!");
 
 var wordRepo = new WordRepo("Files\\WordList.txt");
+var answerRepo = new WordRepo("Files\\AnswerList.txt");
 
 var firstSort = new FirstSort();
 var secondSort = new SecondSort();
@@ -18,8 +20,8 @@ var secondSolve = new SecondSolve(wordRepo.Words.ToList());
 //Console.WriteLine(firstSolve.GetBestWord("c:g, r:g, o:g, n:b, k:g"));  //nymph
 //Console.WriteLine(firstSolve.GetBestWord("c:g, u:B, r:y, i:b, o:y"));
 
-//var wordsTried = secondSort.FindWord("three", wordRepo.Words);
-var wordsTried = secondSolve.GetBestWords("r:y, a:b, d:b, i:b, o:y");    // then soare + unity, or radio + lutes
+var wordsTried = secondSort.FindWord("dusty", wordRepo.Words, answerRepo.Words);
+//var wordsTried = secondSolve.GetBestWords("r:y, a:b, d:b, i:b, o:y");    // then soare + unity, or radio + lutes
 //wordsTried = secondSolve.GetBestWords("t:b, u:b, l:b, e:g, s:b");    // then soare + unity, or radio + lutes
 //wordsTried = secondSolve.GetBestWords("o:y, c:b, k:b, e:g, r:g");    // then soare + unity, or radio + lutes
 //wordsTried = secondSolve.GetBestWords("m:g, o:g, w:b, e:g, r:g");    // then soare + unity, or radio + lutes
@@ -33,41 +35,25 @@ var wordsTried = secondSolve.GetBestWords("r:y, a:b, d:b, i:b, o:y");    // then
 foreach (var word in wordsTried)
 {
     //Console.WriteLine(word.Item2.Letter+":"+word.Item2.State);
-    Console.WriteLine(word);
+    //Console.WriteLine(word);
 }
 
-//RunAll();
-//RunAllParallel();
-
-void RunAll()
-{
-    int count = 0;
-    Dictionary<int, int> resultsTracking = new Dictionary<int, int>();
-
-    foreach (var word in wordRepo.Words)
-    {
-        var secondSort = new SecondSort();
-        var wordsTried = secondSort.FindWord(word, wordRepo.Words.ToList());
-
-        resultsTracking[wordsTried.Count] = resultsTracking.ContainsKey(wordsTried.Count) ? resultsTracking[wordsTried.Count] + 1 : 1;
-        count++;
-    }
-
-    foreach (var result in resultsTracking.OrderBy(x => x.Key))
-    {
-        Console.WriteLine(result);
-    }
-
-}
+RunAllParallel();
 
 void RunAllParallel()
 {
     Dictionary<int, int> resultsTracking = new Dictionary<int, int>();
     
-    Parallel.ForEach(wordRepo.Words, word =>
+    Parallel.ForEach(answerRepo.Words, word =>
     {
         var secondSort = new SecondSort();
-        var wordsTried = secondSort.FindWord(word, wordRepo.Words.ToList());
+        var wordsTried = secondSort.FindWord(word, wordRepo.Words.ToList(), answerRepo.Words.ToList());
+
+        if (wordsTried.ContainsKey("EndOfList"))
+        {
+            resultsTracking[99] = resultsTracking.ContainsKey(99) ? resultsTracking[99] + 1 : 1;
+            return;
+        }
 
         resultsTracking[wordsTried.Count] = resultsTracking.ContainsKey(wordsTried.Count) ? resultsTracking[wordsTried.Count] + 1 : 1;
     });
