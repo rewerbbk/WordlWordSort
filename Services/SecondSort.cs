@@ -34,19 +34,20 @@ internal class SecondSort
                 wordsTried.Add("EndOfList", 0);
                 return wordsTried;
             }
-            else if ( wordsTried.Count > 0)
+            else if (wordsTried.Count > 0)
             {
                 wordsTried[bestWord] = wordScores.Count;
             }
 
-            letterValues.SetLetterValues(wordScores);
             lettersToCheck.SetLetterValues(wordScores);
-            fullWordList = SortMethods.GetWordScores(fullWordList, letterValues);
+            letterValues.SetLetterValues(wordScores);
+            fullWordList = SortMethods.GetWordScores(fullWordList, lettersToCheck);
             wordScores = SortMethods.GetWordScores(wordScores, letterValues);
 
             if (wordsTried.Count == 0)
             {
                 bestWord = "RADIO";
+                //bestWord = wordScores.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
             }
             else if (wordScores.Count == 1)
             {
@@ -54,22 +55,24 @@ internal class SecondSort
             }
             else if (wordsTried.Count == 1)  // && lastLetterStates.Count(ls => ls.Item2.State == LetterState.Green) == 0)
             {
-                //bestWord = "TULES";
-                fullWordList = SortMethods.GetWordScores(fullWordList, lettersToCheck);
-                bestWord = fullWordList.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
-                //bestWord = wordScores.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
+                //bestWord = "NOILY";
+                //fullWordList = SortMethods.GetWordScores(fullWordList, lettersToCheck);
+                //bestWord = fullWordList.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
+                wordScores = SortMethods.GetWordScores(wordScores, lettersToCheck);
+                bestWord = wordScores.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
             }
             else if (wordsTried.Count == 2)  // && lastLetterStates.Count(ls => ls.Item2.State == LetterState.Green) == 0)
             {
-                //bestWord = "TULES";
-                //fullWordList = SortMethods.GetWordScores(fullWordList, letterValues);
                 //bestWord = fullWordList.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
 
                 //if (bestWord == null)
                 //{
-                //    wordScores = SortMethods.GetWordScores(wordScores, letterValues);
+                //    //wordScores = SortMethods.GetWordScores(wordScores, letterValues);
                 //    bestWord = wordScores.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
                 //}
+                //bestWord = wordScores.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
+
+                wordScores = SortMethods.GetWordScores(wordScores, lettersToCheck);
                 bestWord = wordScores.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
             }
             else if (wordsTried.Count < 20)
@@ -88,14 +91,6 @@ internal class SecondSort
         return wordsTried;
     }
 
-    //private string? GetWordWithNewLetters(string priorWord)
-    //{
-    //    //var bestWord = wordScores.OrderByDescending(x => x.Value).First().Key;
-
-    //    var excluded = wordScores.OrderByDescending(x => x.Value).Where(word => !word.Key.Any(c => priorWord.Contains(c)))?.First().Key;
-
-    //    return excluded;
-    //}
 
     private bool CheckWord(string targetWord, string testWord)
     {
