@@ -46,8 +46,8 @@ internal class SecondSort
 
             if (wordsTried.Count == 0)
             {
-                bestWord = "RADIO";
-                //bestWord = wordScores.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
+                //bestWord = "RADIO";
+                bestWord = wordScores.OrderByDescending(x => x.Value).Where(word => !wordsTried.ContainsKey(word.Key)).First().Key;
             }
             else if (wordScores.Count == 1)
             {

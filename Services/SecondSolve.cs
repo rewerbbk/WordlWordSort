@@ -20,7 +20,7 @@ internal class SecondSolve
         Reset();
     }
 
-    public List<string> GetBestWords(string input)
+    public List<Tuple<string, int>> GetBestWords(string input)
     {
         List<(int Position, LetterState)> letterInputStates = SortMethods.ParseLetterStates(input); 
 
@@ -77,7 +77,7 @@ internal class SecondSolve
         letterValues.SetLetterValues(wordScores);
         wordScores = SortMethods.GetWordScores(wordScores, letterValues);
 
-        List<string> bestWords = wordScores.OrderByDescending(x => x.Value).Take(20).Select(x => x.Key).ToList();
+        List<Tuple<string, int>> bestWords = wordScores.OrderByDescending(x => x.Value).Take(20).Select(x => new Tuple<string, int>(x.Key, x.Value)).ToList();
 
         return bestWords;
     }

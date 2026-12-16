@@ -21,10 +21,7 @@ internal static class SortMethods
             {
                 if (letterValues.letterValues.ContainsKey(letter))
                 {
-                    //score += !seenLetters.Contains(letter) ? letterValues.letterValues[letter] : 0;
-                    score += !seenLetters.Contains(letter) ? letterValues.letterValues[letter] : letterValues.letterValues[letter] / 2;
-                    //score += letterValues[letter];
-                    //score += !seenLetters.Contains(letter) ? letterValues[letter] : letterValues[letter] + 10;
+                    score += !seenLetters.Contains(letter) ? letterValues.letterValues[letter] : letterValues.letterValues[letter] / 4;
                 }
 
                 seenLetters.Add(letter);
