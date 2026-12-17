@@ -11,6 +11,7 @@ namespace WordlWordSort.Services;
 public class SecondSolve
 {
     LetterValues letterValues = new LetterValues();
+    private HashSet<char> knownLetters = new();
     private List<string> fullWordList = new List<string>();
     private Dictionary<string, int> wordScores = new();
 
@@ -23,6 +24,13 @@ public class SecondSolve
     public List<Tuple<string, int>> GetBestWords(string input)
     {
         List<(int Position, LetterState)> letterInputStates = SortMethods.ParseLetterStates(input); 
+
+        // Letters confirmed in the word (this guess or earlier ones): a gray copy of these only rules out that position.
+        foreach (var ls in letterInputStates)
+        {
+            if (ls.Item2.State == LetterState.Green || ls.Item2.State == LetterState.Yellow)
+                knownLetters.Add(ls.Item2.Letter);
+        }
 
         for (int i = 0; i < letterInputStates.Count; i++)
         {
@@ -49,7 +57,7 @@ public class SecondSolve
             else  //Black
             {
                 //if no other instances of this letter are green or yellow, remove from letter values and words
-                if (letterInputStates.Count(ls => ls.Item2.Letter == letterInputStates[i].Item2.Letter && (ls.Item2.State == LetterState.Green || ls.Item2.State == LetterState.Yellow)) == 0)
+                if (!knownLetters.Contains(letterInputStates[i].Item2.Letter) && letterInputStates.Count(ls => ls.Item2.Letter == letterInputStates[i].Item2.Letter && (ls.Item2.State == LetterState.Green || ls.Item2.State == LetterState.Yellow)) == 0)
                 {
                     letterValues.Remove(letterInputStates[i].Item2.Letter);
 
@@ -85,6 +93,7 @@ public class SecondSolve
 
     public void Reset()
     {
+        knownLetters.Clear();
         letterValues = new LetterValues();   // fresh set: Remove() on black letters must not carry over between games
         wordScores = fullWordList.ToDictionary(x => x, x => 0);
     }
