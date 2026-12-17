@@ -1,0 +1,90 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics.Metrics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using WordlWordSort.Models;
+
+namespace WordlWordSort.Services;
+
+public class FirstSolve
+{
+    LetterValues letterValues = new LetterValues();
+    private List<string> fullWordList = new List<string>();
+    private Dictionary<string, int> wordScores = new();
+
+    public FirstSolve(List<string> wordList)
+    {
+        fullWordList = wordList;
+        Reset();
+    }
+
+    public string GetBestWord(string input)
+    {
+        List<(int Position, LetterState)> letterInputStates = SortMethods.ParseLetterStates(input);
+
+        for (int i = 0; i < letterInputStates.Count; i++)
+        {
+            if (letterInputStates[i].Item2.State == LetterState.Green)  //Green
+            {
+                foreach (var word in wordScores.Keys.ToList())
+                {
+                    if (word[i] != letterInputStates[i].Item2.Letter)
+                    {
+                        wordScores.Remove(word);
+                    }
+                }
+            }
+            else if (letterInputStates[i].Item2.State == LetterState.Yellow) //Yellow
+            {
+                foreach (var word in wordScores.Keys.ToList())
+                {
+                    if (word[i] == letterInputStates[i].Item2.Letter || !word.Contains(letterInputStates[i].Item2.Letter))
+                    {
+                        wordScores.Remove(word);
+                    }
+                }
+            }
+            else  //Black
+            {
+                //if no other instances of this letter are green or yellow, remove from letter values and words
+                if (letterInputStates.Count(ls => ls.Item2.Letter == letterInputStates[i].Item2.Letter && (ls.Item2.State == LetterState.Green || ls.Item2.State == LetterState.Yellow)) == 0)
+                {
+                    letterValues.Remove(letterInputStates[i].Item2.Letter);
+
+                    foreach (var word in wordScores.Keys.ToList())
+                    {
+                        if (word.Contains(letterInputStates[i].Item2.Letter))
+                        {
+                            wordScores.Remove(word);
+                        }
+                    }
+                }
+                else
+                {
+                    foreach (var word in wordScores.Keys.ToList())
+                    {
+                        if (word[i] == letterInputStates[i].Item2.Letter)
+                        {
+                            wordScores.Remove(word);
+                        }
+                    }
+                }
+            }
+        }
+
+        letterValues.SetLetterValues(wordScores);
+        wordScores = SortMethods.GetWordScores(wordScores, letterValues);
+
+        return wordScores.OrderByDescending(x => x.Value).First().Key;
+    }
+
+
+
+    public void Reset()
+    {
+        letterValues = new LetterValues();   // fresh set: Remove() on black letters must not carry over between games
+        wordScores = fullWordList.ToDictionary(x => x, x => 0);
+    }
+}

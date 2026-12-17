@@ -1,0 +1,93 @@
+@page "/"
+@using WordlWordSort.Models
+@using WordlWordSort.Services
+@using WordlWordSort.Repositories
+
+@if (solver is null)
+{
+    <p>Loading word list…</p>
+}
+else
+{
+    <div class="history">
+        @foreach (var row in history)
+        {
+            <div class="tiles">
+                @foreach (var t in row)
+                {
+                    <span class="tile @CssFor(t.State)">@t.Letter</span>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="tiles">
+        @for (int i = 0; i < 5; i++)
+        {
+            var idx = i;
+            <button class="tile @CssFor(states[idx])" @onclick="() => Cycle(idx)">@(idx < letters.Length ? letters[idx] : ' ')</button>
+        }
+    </div>
+
+    <input class="guess" maxlength="5" placeholder="Type your guess" value="@guess"
+           @oninput="OnGuessInput" autocapitalize="characters" autocomplete="off" />
+    <p class="hint">Tap a tile to cycle: gray → yellow → green</p>
+
+    <div class="actions">
+        <button class="btn" disabled="@(guess.Length != 5)" @onclick="Submit">Submit guess</button>
+        <button class="btn secondary" @onclick="Reset">Reset</button>
+    </div>
+
+    @if (suggestions.Count > 0)
+    {
+        <h2>Best words (@suggestions.Count)</h2>
+        <ol class="suggestions">
+            @foreach (var (word, score) in suggestions)
+            {
+                <li><strong>@word</strong> <span class="score">@score</span></li>
+            }
+        </ol>
+    }
+}
+
+@code {
+    private SecondSolve? solver;
+    private string guess = "";
+    private string letters => guess.ToUpperInvariant();
+    private char[] states = Enumerable.Repeat('b', 5).ToArray();
+    private List<List<(char Letter, char State)>> history = new();
+    private List<(string, int)> suggestions = new();
+
+    protected override void OnInitialized()
+    {
+        solver = new SecondSolve(WordLists.Words.ToList());
+    }
+
+    private void OnGuessInput(ChangeEventArgs e)
+    {
+        guess = new string((e.Value?.ToString() ?? "").Where(char.IsLetter).Take(5).ToArray());
+    }
+
+    private void Cycle(int i) => states[i] = states[i] switch { 'b' => 'y', 'y' => 'g', _ => 'b' };
+
+    private void Submit()
+    {
+        if (solver is null || guess.Length != 5) return;
+        var input = string.Join(", ", letters.Select((c, i) => $"{c}:{states[i]}"));
+        suggestions = solver.GetBestWords(input).Select(t => (t.Item1, t.Item2)).ToList();
+        history.Add(letters.Select((c, i) => (c, states[i])).ToList());
+        guess = "";
+        states = Enumerable.Repeat('b', 5).ToArray();
+    }
+
+    private void Reset()
+    {
+        solver?.Reset();
+        history.Clear();
+        suggestions.Clear();
+        guess = "";
+        states = Enumerable.Repeat('b', 5).ToArray();
+    }
+
+    private static string CssFor(char s) => s switch { 'g' => "green", 'y' => "yellow", _ => "gray" };
+}
