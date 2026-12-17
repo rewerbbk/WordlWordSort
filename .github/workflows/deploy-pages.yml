@@ -36,7 +36,7 @@ jobs:
           sed -i "s|^const base = \"/\";|const base = \"${BASE_PATH}\";|" src/WordlWordSort.Web/wwwroot/service-worker.published.js
 
       - name: Publish
-        run: dotnet publish src/WordlWordSort.Web -c Release -o release
+        run: dotnet publish src/WordlWordSort.Web -c Release -o release -p:SourceRevisionId=${{ github.sha }}
 
       - name: Prepare for Pages
         run: |

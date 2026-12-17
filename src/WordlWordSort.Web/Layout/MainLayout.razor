@@ -1,5 +1,31 @@
 @inherits LayoutComponentBase
+@using System.Globalization
+@using System.Reflection
 <main class="app">
     <header><h1>Wordl Word Sort</h1></header>
     @Body
+    <footer class="build">Build @BuildLabel</footer>
 </main>
+
+@code {
+    // Commit sha comes from SourceRevisionId (set by the GitHub workflow); local builds show "dev".
+    private static readonly string BuildLabel = GetBuildLabel();
+
+    private static string GetBuildLabel()
+    {
+        var asm = typeof(MainLayout).Assembly;
+
+        var info = asm.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
+        var plus = info.IndexOf('+');
+        var sha = plus >= 0 ? info[(plus + 1)..] : "";
+        sha = sha.Length >= 7 ? sha[..7] : "dev";
+
+        var built = asm.GetCustomAttributes<AssemblyMetadataAttribute>()
+                       .FirstOrDefault(a => a.Key == "BuildTime")?.Value;
+        var time = DateTimeOffset.TryParse(built, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var t)
+            ? t.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)
+            : "unknown";
+
+        return $"{sha} · {time}";
+    }
+}
