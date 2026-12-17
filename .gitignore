@@ -140,3 +140,7 @@ WellMatchingRestApi/Properties/launchSettings.json
 WellMatchingRestApi/version.json
 .vs/*
 .vscode/settings.json
+
+# Visual Studio publish profile user state
+*.pubxml.user
+*.csproj.user
