@@ -100,7 +100,6 @@ public class SecondSort
         }
 
         List<(int Position, LetterState)> letterStates = SortMethods.GetWordLetterStates(targetWord, testWord);
-        lastLetterStates = letterStates;
 
         foreach (var lState in letterStates)
         {

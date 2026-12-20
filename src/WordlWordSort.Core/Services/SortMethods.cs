@@ -87,7 +87,9 @@ public static class SortMethods
             }
         }
 
-        return letterStates;
+        // The solvers use the list index as the letter position, so the states must be in position order
+        // (the green/black pass and the yellow pass above append out of order).
+        return letterStates.OrderBy(x => x.Position).ToList();
     }
 
 }

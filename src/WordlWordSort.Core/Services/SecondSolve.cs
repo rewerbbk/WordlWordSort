@@ -27,7 +27,14 @@ public class SecondSolve
 
     public List<Tuple<string, int>> GetBestWords(string input, int resultSize = 16)
     {
-        List<(int Position, LetterState)> letterInputStates = SortMethods.ParseLetterStates(input); 
+        List<(int Position, LetterState)> letterInputStates = SortMethods.ParseLetterStates(input);
+
+        return GetBestWords(letterInputStates, resultSize);
+    }
+
+    public List<Tuple<string, int>> GetBestWords(List<(int Position, LetterState)> letterInputStates, int resultSize = 16)
+    {
+        //List<(int Position, LetterState)> letterInputStates = SortMethods.ParseLetterStates(input); 
 
         // Letters confirmed in the word (this guess or earlier ones): a gray copy of these only rules out that position.
         foreach (var ls in letterInputStates)

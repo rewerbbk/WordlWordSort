@@ -1468,6 +1468,8 @@ prawn
 preen
 press
 price
+aspic
+pricy
 prick
 pride
 pried
