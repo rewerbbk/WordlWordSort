@@ -10,17 +10,12 @@ Console.WriteLine("Hello, World!");
 var wordRepo = new WordRepo(WordLists.Words);
 var answerRepo = new WordRepo(WordLists.Answers);
 
-var firstSort = new FirstSort();
 var secondSort = new SecondSort();
-var firstSolve = new FirstSolve(wordRepo.Words.ToList());
-var secondSolve = new SecondSolve(wordRepo.Words.ToList());
+var secondSolve = new SecondSolve(WordLists.Words.ToList(), WordLists.Words.ToList());
 Dictionary<string, int> wordsTried = new Dictionary<string, int>();
 List<Tuple<string, int>> bestWords = new List<Tuple<string, int>>();
 
 //Console.WriteLine(secondSolve.GetBestWords("s:b, l:b, a:b, t:g, e:b"));    // then soare + unity, or radio + lutes
-//Console.WriteLine(firstSolve.GetBestWord("p:b, r:b, i:b, o:b, n:y"));
-//Console.WriteLine(firstSolve.GetBestWord("c:g, r:g, o:g, n:b, k:g"));  //nymph
-//Console.WriteLine(firstSolve.GetBestWord("c:g, u:B, r:y, i:b, o:y"));
 
 //wordsTried = secondSort.FindWord("beige", wordRepo.Words.ToList(), answerRepo.Words.ToList());
 bestWords = secondSolve.GetBestWords("s:g, l:b, a:y, t:b, e:b");    // then soare + unity, or radio + lutes

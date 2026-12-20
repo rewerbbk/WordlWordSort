@@ -11,17 +11,21 @@ namespace WordlWordSort.Services;
 public class SecondSolve
 {
     LetterValues letterValues = new LetterValues();
+    AnswerLetterValues answerLetterValues = new AnswerLetterValues();
     private HashSet<char> knownLetters = new();
     private List<string> fullWordList = new List<string>();
+    private List<string> answerList = new List<string>();
     private Dictionary<string, int> wordScores = new();
+    private Dictionary<string, int> answerWordScores = new();
 
-    public SecondSolve(List<string> wordList)
+    public SecondSolve(List<string> wordList, List<string> answerList)
     {
         fullWordList = wordList;
+        this.answerList = answerList;
         Reset();
     }
 
-    public List<Tuple<string, int>> GetBestWords(string input)
+    public List<Tuple<string, int>> GetBestWords(string input, int resultSize = 16)
     {
         List<(int Position, LetterState)> letterInputStates = SortMethods.ParseLetterStates(input); 
 
@@ -40,7 +44,8 @@ public class SecondSolve
                 {
                     if (word[i] != letterInputStates[i].Item2.Letter)
                     {
-                        wordScores.Remove(word);
+                        //wordScores.Remove(word);
+                        answerWordScores.Remove(word);
                     }
                 }
             }
@@ -51,6 +56,7 @@ public class SecondSolve
                     if (word[i] == letterInputStates[i].Item2.Letter || !word.Contains(letterInputStates[i].Item2.Letter))
                     {
                         wordScores.Remove(word);
+                        answerWordScores.Remove(word);
                     }
                 }
             }
@@ -65,7 +71,8 @@ public class SecondSolve
                     {
                         if (word.Contains(letterInputStates[i].Item2.Letter))
                         {
-                            wordScores.Remove(word);
+                            //wordScores.Remove(word);
+                            answerWordScores.Remove(word);
                         }
                     }
                 }
@@ -75,7 +82,8 @@ public class SecondSolve
                     {
                         if (word[i] == letterInputStates[i].Item2.Letter)
                         {
-                            wordScores.Remove(word);
+                            //wordScores.Remove(word);
+                            answerWordScores.Remove(word);
                         }
                     }
                 }
@@ -83,9 +91,11 @@ public class SecondSolve
         }
 
         letterValues.SetLetterValues(wordScores);
-        wordScores = SortMethods.GetWordScores(wordScores, letterValues);
+        answerLetterValues.SetLetterValues(answerWordScores, letterInputStates);
 
-        List<Tuple<string, int>> bestWords = wordScores.OrderByDescending(x => x.Value).Take(20).Select(x => new Tuple<string, int>(x.Key, x.Value)).ToList();
+        wordScores = SortMethods.GetWordScores(wordScores, answerLetterValues);
+
+        List<Tuple<string, int>> bestWords = wordScores.OrderByDescending(x => x.Value).Take(resultSize).Select(x => new Tuple<string, int>(x.Key, x.Value)).ToList();
 
         return bestWords;
     }
@@ -94,7 +104,11 @@ public class SecondSolve
     public void Reset()
     {
         knownLetters.Clear();
+        
         letterValues = new LetterValues();   // fresh set: Remove() on black letters must not carry over between games
+        answerLetterValues = new AnswerLetterValues();
+        
         wordScores = fullWordList.ToDictionary(x => x, x => 0);
+        answerWordScores = answerList.ToDictionary(x => x, x => 0);
     }
 }

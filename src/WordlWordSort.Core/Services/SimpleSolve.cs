@@ -8,20 +8,20 @@ using WordlWordSort.Models;
 
 namespace WordlWordSort.Services;
 
-public class FirstSolve
+public class SimpleSolve
 {
     LetterValues letterValues = new LetterValues();
     private HashSet<char> knownLetters = new();
     private List<string> fullWordList = new List<string>();
     private Dictionary<string, int> wordScores = new();
 
-    public FirstSolve(List<string> wordList)
+    public SimpleSolve(List<string> wordList)
     {
         fullWordList = wordList;
         Reset();
     }
 
-    public string GetBestWord(string input)
+    public List<Tuple<string, int>> GetBestWords(string input, int resultSize = 10)
     {
         List<(int Position, LetterState)> letterInputStates = SortMethods.ParseLetterStates(input);
 
@@ -85,7 +85,9 @@ public class FirstSolve
         letterValues.SetLetterValues(wordScores);
         wordScores = SortMethods.GetWordScores(wordScores, letterValues);
 
-        return wordScores.OrderByDescending(x => x.Value).First().Key;
+        List<Tuple<string, int>> bestWords = wordScores.OrderByDescending(x => x.Value).Take(resultSize).Select(x => new Tuple<string, int>(x.Key, x.Value)).ToList();
+
+        return bestWords;
     }
 
 

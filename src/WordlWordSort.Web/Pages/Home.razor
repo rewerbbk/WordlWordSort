@@ -3,7 +3,7 @@
 @using WordlWordSort.Services
 @using WordlWordSort.Repositories
 
-@if (solver is null)
+@if (solver is null || solverAnswers is null)
 {
     <p>Loading word list…</p>
 }
@@ -36,13 +36,24 @@ else
     <div class="actions">
         <button class="btn" disabled="@(guess.Length != 5)" @onclick="Submit">Submit guess</button>
         <button class="btn secondary" @onclick="Reset">Reset</button>
-    </div>
+	</div>
 
-    @if (suggestions.Count > 0)
+	@if (suggestions.Count > 0)
+	{
+		<h2>Best trial words (@suggestions.Count)</h2>
+		<ol class="suggestions">
+			@foreach (var (word, score) in suggestions)
+			{
+				<li><strong>@word</strong> <span class="score">@score</span></li>
+			}
+		</ol>
+	}
+
+	@if (suggestionsAnswers.Count > 0)
     {
-        <h2>Best words (@suggestions.Count)</h2>
-        <ol class="suggestions">
-            @foreach (var (word, score) in suggestions)
+		<h2>Best answers (@suggestionsAnswers.Count)</h2>
+		<ol class="suggestions">
+			@foreach (var (word, score) in suggestionsAnswers)
             {
                 <li><strong>@word</strong> <span class="score">@score</span></li>
             }
@@ -51,39 +62,46 @@ else
 }
 
 @code {
-    private SecondSolve? solver;
-    private string guess = "";
-    private string letters => guess.ToUpperInvariant();
-    private char[] states = Enumerable.Repeat('b', 5).ToArray();
-    private List<List<(char Letter, char State)>> history = new();
-    private List<(string, int)> suggestions = new();
+	private SimpleSolve? solverAnswers;
+	private SecondSolve? solver;
+	private string guess = "";
+	private string letters => guess.ToUpperInvariant();
+	private char[] states = Enumerable.Repeat('b', 5).ToArray();
+	private List<List<(char Letter, char State)>> history = new();
+	private List<(string, int)> suggestionsAnswers = new();
+	private List<(string, int)> suggestions = new();
 
-    protected override void OnInitialized()
-    {
-        solver = new SecondSolve(WordLists.Words.ToList());
-    }
+	protected override void OnInitialized()
+	{
+		solverAnswers = new SimpleSolve(WordLists.Answers.ToList());
+		solver = new SecondSolve(WordLists.Words.ToList(), WordLists.Answers.ToList());
+	}
 
-    private void OnGuessInput(ChangeEventArgs e)
-    {
-        guess = new string((e.Value?.ToString() ?? "").Where(char.IsLetter).Take(5).ToArray());
-    }
+	private void OnGuessInput(ChangeEventArgs e)
+	{
+		guess = new string((e.Value?.ToString() ?? "").Where(char.IsLetter).Take(5).ToArray());
+	}
 
-    private void Cycle(int i) => states[i] = states[i] switch { 'b' => 'y', 'y' => 'g', _ => 'b' };
+	private void Cycle(int i) => states[i] = states[i] switch { 'b' => 'y', 'y' => 'g', _ => 'b' };
 
-    private void Submit()
-    {
-        if (solver is null || guess.Length != 5) return;
-        var input = string.Join(", ", letters.Select((c, i) => $"{c}:{states[i]}"));
-        suggestions = solver.GetBestWords(input).Select(t => (t.Item1, t.Item2)).ToList();
-        history.Add(letters.Select((c, i) => (c, states[i])).ToList());
-        guess = "";
-        states = Enumerable.Repeat('b', 5).ToArray();
-    }
+	private void Submit()
+	{
+		if (solverAnswers is null || guess.Length != 5) return;
+		if (solver is null || guess.Length != 5) return;
+		var input = string.Join(", ", letters.Select((c, i) => $"{c}:{states[i]}"));
+		suggestionsAnswers = solverAnswers.GetBestWords(input).Select(t => (t.Item1, t.Item2)).ToList();
+		suggestions = solver.GetBestWords(input).Select(t => (t.Item1, t.Item2)).ToList();
+		history.Add(letters.Select((c, i) => (c, states[i])).ToList());
+		guess = "";
+		states = Enumerable.Repeat('b', 5).ToArray();
+	}
 
-    private void Reset()
-    {
-        solver?.Reset();
-        history.Clear();
+	private void Reset()
+	{
+		solverAnswers?.Reset();
+		solver?.Reset();
+		history.Clear();
+		suggestionsAnswers.Clear();
         suggestions.Clear();
         guess = "";
         states = Enumerable.Repeat('b', 5).ToArray();
