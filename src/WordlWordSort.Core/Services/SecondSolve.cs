@@ -10,7 +10,7 @@ namespace WordlWordSort.Services;
 
 public class SecondSolve
 {
-    LetterValues letterValues = new LetterValues();
+    //LetterValues letterValues = new LetterValues();
     AnswerLetterValues answerLetterValues = new AnswerLetterValues();
     private HashSet<char> knownLetters = new();
     private List<string> fullWordList = new List<string>();
@@ -34,7 +34,7 @@ public class SecondSolve
 
     public List<Tuple<string, int>> GetBestWords(List<(int Position, LetterState)> letterInputStates, int resultSize = 16)
     {
-        //List<(int Position, LetterState)> letterInputStates = SortMethods.ParseLetterStates(input); 
+        wordScores.Remove(SortMethods.GetParsedWord(letterInputStates));
 
         // Letters confirmed in the word (this guess or earlier ones): a gray copy of these only rules out that position.
         foreach (var ls in letterInputStates)
@@ -72,7 +72,8 @@ public class SecondSolve
                 //if no other instances of this letter are green or yellow, remove from letter values and words
                 if (!knownLetters.Contains(letterInputStates[i].Item2.Letter) && letterInputStates.Count(ls => ls.Item2.Letter == letterInputStates[i].Item2.Letter && (ls.Item2.State == LetterState.Green || ls.Item2.State == LetterState.Yellow)) == 0)
                 {
-                    letterValues.Remove(letterInputStates[i].Item2.Letter);
+                    //letterValues.Remove(letterInputStates[i].Item2.Letter);
+                    //answerLetterValues.Remove(letterInputStates[i].Item2.Letter);
 
                     foreach (var word in wordScores.Keys.ToList())
                     {
@@ -97,7 +98,7 @@ public class SecondSolve
             }
         }
 
-        letterValues.SetLetterValues(wordScores);
+        //letterValues.SetLetterValues(wordScores);
         answerLetterValues.SetLetterValues(answerWordScores, letterInputStates);
 
         wordScores = SortMethods.GetWordScores(wordScores, answerLetterValues);
@@ -112,7 +113,7 @@ public class SecondSolve
     {
         knownLetters.Clear();
         
-        letterValues = new LetterValues();   // fresh set: Remove() on black letters must not carry over between games
+        //letterValues = new LetterValues();   // fresh set: Remove() on black letters must not carry over between games
         answerLetterValues = new AnswerLetterValues();
         
         wordScores = fullWordList.ToDictionary(x => x, x => 0);

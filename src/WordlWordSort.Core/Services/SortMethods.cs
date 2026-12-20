@@ -21,7 +21,7 @@ public static class SortMethods
             {
                 if (letterValues.letterValues.ContainsKey(letter))
                 {
-                    score += !seenLetters.Contains(letter) ? letterValues.letterValues[letter] : letterValues.letterValues[letter] / 4;
+                    score += !seenLetters.Contains(letter) ? letterValues.letterValues[letter] : letterValues.letterValues[letter] / 10;
                 }
 
                 seenLetters.Add(letter);
@@ -46,7 +46,19 @@ public static class SortMethods
         return letterInputStates;
     }
 
+    public static string GetParsedWord(List<(int Position, LetterState)> input)
+    {
+        StringBuilder sb = new StringBuilder();
 
+        //foreach (var letter in input.OrderBy(x => x.Position).Select(x => x.Item2.Letter))
+        //{
+        //    sb.Append(letter);
+        //}
+
+        sb.Append(input.OrderBy(x => x.Position).Select(x => x.Item2.Letter));
+
+        return sb.ToString();
+    }
 
     /// <summary>
     /// 
