@@ -61,6 +61,10 @@ void RunAllParallelSolve()
             if (targetWord == nextTestWord)
             {
                 resultsTracking.AddOrUpdate(wordsTried, 1, (_, v) => v + 1);
+
+                if (wordsTried > 6)
+                    Console.WriteLine("Over 6 tries: " + targetWord);
+
                 return;
             }
 
